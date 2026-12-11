@@ -1,0 +1,39 @@
+# Same twin experiment with a cloudier season: the senescence phase is barely observed.
+weather:
+  source: cabo_nl1        # offline data shipped with PCSE; use nasa_power + lat/lon for a real field
+  # source: nasa_power
+  # lat: 50.93            # e.g. a field in Flanders
+  # lon: 4.71
+
+crop:
+  name: wheat
+  variety: Winter_wheat_102
+  campaign_start: 1985-10-01
+  sowing: 1985-10-15
+  max_duration: 330
+
+site:
+  WAV: 10                 # initial available soil water (cm), prior mean
+
+# Parameters that differ between the truth and the prior ensemble.
+# The truth sits away from the prior mean on purpose, so the open loop is biased.
+truth:
+  TDWI: 80.0              # initial total crop dry weight (kg/ha)
+  SPAN: 26.0              # leaf life span (days): shorter leaves -> earlier senescence, lower yield
+  WAV: 4.0
+
+ensemble:
+  size: 50
+  seed: 42
+  parameters:
+    TDWI: {mean: 50.0, sd: 15.0, min: 5.0}
+    SPAN: {mean: 31.3, sd: 3.0, min: 15.0}
+    WAV:  {mean: 10.0, sd: 4.0, min: 0.5}
+
+observations:             # Sentinel-2-like LAI
+  start: 1986-04-01
+  end: 1986-07-31
+  revisit_days: 5
+  cloud_fraction: 0.6     # probability an acquisition is lost to cloud
+  rel_sd: 0.15            # observation error = rel_sd * LAI + abs_sd
+  abs_sd: 0.2
