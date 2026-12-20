@@ -1,0 +1,67 @@
+1/60 runs done
+2/60 runs done
+3/60 runs done
+4/60 runs done
+5/60 runs done
+6/60 runs done
+7/60 runs done
+8/60 runs done
+9/60 runs done
+10/60 runs done
+11/60 runs done
+12/60 runs done
+13/60 runs done
+14/60 runs done
+15/60 runs done
+16/60 runs done
+17/60 runs done
+18/60 runs done
+19/60 runs done
+20/60 runs done
+21/60 runs done
+22/60 runs done
+23/60 runs done
+24/60 runs done
+25/60 runs done
+26/60 runs done
+27/60 runs done
+28/60 runs done
+29/60 runs done
+30/60 runs done
+31/60 runs done
+32/60 runs done
+33/60 runs done
+34/60 runs done
+35/60 runs done
+36/60 runs done
+37/60 runs done
+38/60 runs done
+39/60 runs done
+40/60 runs done
+41/60 runs done
+42/60 runs done
+43/60 runs done
+44/60 runs done
+45/60 runs done
+46/60 runs done
+47/60 runs done
+48/60 runs done
+49/60 runs done
+50/60 runs done
+51/60 runs done
+52/60 runs done
+53/60 runs done
+54/60 runs done
+55/60 runs done
+56/60 runs done
+57/60 runs done
+58/60 runs done
+59/60 runs done
+60/60 runs done
+      scenario     method  n  median_abs_err_pct  p25   p75  median_bias_pct  share_better_than_open_loop
+40% cloud loss enkf_state 30                8.95 6.81  9.86             8.95                         0.57
+40% cloud loss     es_mda 30                2.49 1.23  3.60             0.89                         0.90
+40% cloud loss  open_loop 30                9.57 8.49 10.37             9.57                          NaN
+60% cloud loss enkf_state 30                8.42 7.27 11.16             8.42                         0.57
+60% cloud loss     es_mda 30                2.68 1.22  4.18             0.29                         0.83
+60% cloud loss  open_loop 30                9.29 8.36 10.22             9.29                          NaN
