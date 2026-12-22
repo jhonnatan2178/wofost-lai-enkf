@@ -9,6 +9,8 @@ The question: when the model's parameters are wrong, does correcting the state f
 
 ## Quick start
 
+Tested with Python 3.12.
+
 ```bash
 pip install -e ".[dev]"
 pytest -m "not integration"                                       # filter maths, no WOFOST
@@ -29,7 +31,31 @@ Weather defaults to the Wageningen 1976–1999 record that ships with PCSE, so t
 | Prior ensemble | 50 members; TDWI 50 ± 15, SPAN 31.3 ± 3, WAV 10 ± 4 |
 | Observations | Sentinel-2-like LAI every 5 days, 1 Apr – 31 Jul, error 0.15·LAI + 0.2, random cloud loss |
 
-## Results (one realisation, seed 42)
+## Results over 30 runs
+
+One twin run is a single draw of prior parameters, observation noise and cloud gaps, so the experiment is repeated for 30 seeds under each cloud scenario. The table gives the absolute error in grain dry weight (TWSO) against the truth: the median, with the 25th to 75th percentile in brackets.
+
+| Scenario | Open loop | EnKF (state) | ES-MDA (parameters) | ES-MDA beats open loop |
+|---|---|---|---|---|
+| 40% cloud loss | 9.6% (8.5–10.4) | 9.0% (6.8–9.9) | **2.5% (1.2–3.6)** | 90% of runs |
+| 60% cloud loss | 9.3% (8.4–10.2) | 8.4% (7.3–11.2) | **2.7% (1.2–4.2)** | 83% of runs |
+
+![Grain yield error over 30 runs per scenario](outputs/multiseed/multiseed_yield_error.png)
+
+- **Correcting the state is not enough.** The EnKF beats the open loop in only 57% of runs, and the median error barely moves.
+- **Correcting the parameters usually is.** ES-MDA cuts the median error to under 3% in both scenarios.
+- **It can still fail.** In 4 of 30 runs (40% cloud) and 5 of 30 (60% cloud), the ES-MDA error is above 9%, with a maximum of about 15%.
+- **Initial soil water (WAV) is not identified.** Its posterior stays near the prior mean of 10, against a truth of 4.
+
+These are synthetic experiments. They have not yet been tested against real Sentinel-2 LAI or measured yield.
+
+To reproduce them:
+
+```bash
+python -m wofost_enkf.multiseed --configs configs/winter_wheat_nl.yaml configs/winter_wheat_nl_cloudy.yaml --seeds 30 --workers 4 --out outputs/multiseed
+```
+
+## One run in detail (seed 42)
 
 End-of-season grain dry weight (TWSO) error against the truth (8,283 kg/ha):
 
@@ -40,13 +66,13 @@ End-of-season grain dry weight (TWSO) error against the truth (8,283 kg/ha):
 
 ![Twin experiment](outputs/twin/twin_experiment.png)
 
-What this shows:
+This run shows how each method succeeds or fails:
 
 1. **State updates do not fix parameter error.** The EnKF pulls LAI onto the observations, but after the last observation the wrong leaf life span keeps driving the model and senescence comes too late. With few observations it can even make the yield worse.
 2. **Parameter estimation works when the data constrain the parameter.** With senescence-phase observations (40% cloud), ES-MDA recovers SPAN almost exactly and cuts the yield error from 9.1% to 1.2%.
-3. **Identifiability depends on what the satellite sees.** In the cloudier season only two observations fall after mid-June, SPAN is not identified, and neither method helps. Initial soil water (WAV) is not identified in either case: LAI carries little information about it in a wet Dutch spring.
+3. **Identifiability depends on what the satellite sees.** In the cloudier season only two observations fall after mid-June, SPAN is not identified, and neither method helps. This is one of the failures counted above, not the typical result at 60% cloud loss. Initial soil water (WAV) is not identified in either case: LAI carries little information about it in a wet Dutch spring.
 
-These numbers come from a single synthetic realisation. Before quoting them, run the experiment over many seeds and report the distribution (see To do).
+Quote the 30-run results above, not this single run.
 
 ## Using real Sentinel-2 LAI
 
@@ -60,7 +86,7 @@ For a real field, switch the weather to `source: nasa_power` with the field's la
 
 ## To do
 
-- [ ] Repeat the twin experiment over 30 seeds and both cloud scenarios; report the median and spread of the yield error
+- [x] Repeat the twin experiment over 30 seeds and both cloud scenarios; report the median and spread of the yield error
 - [ ] Add soil moisture (Sentinel-1 or SMAP) as a second observed state for WAV
 - [ ] Apply to one real winter wheat field with Sentinel-2 LAI and measured yield
 - [ ] Compare with a hybrid approach: WOFOST outputs as features in the regional yield model ([eo-yield-transfer](https://github.com/jhonnatan2178/eo-yield-transfer))
@@ -72,6 +98,7 @@ src/wofost_enkf/enkf.py        EnKF analysis step and ES-MDA parameter update (m
 src/wofost_enkf/model.py       WOFOST set-up, weather, parameter ensembles
 src/wofost_enkf/assimilate.py  open-loop, EnKF and ES-MDA ensemble runs
 src/wofost_enkf/twin.py        twin experiment, real-observation mode, figures
+src/wofost_enkf/multiseed.py   repeats the twin experiment over many seeds and summarises the error
 configs/                       experiment settings
 tests/                         filter maths against analytic solutions; WOFOST integration test
 ```
